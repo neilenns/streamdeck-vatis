@@ -55,7 +55,7 @@ class VatisManager extends EventEmitter {
    * @returns True if there is an open connection to vATIS, false otherwise.
    */
   get isConnected() {
-    return this.socket !== null && this.socket.readyState === WebSocket.OPEN;
+    return this.socket?.readyState === WebSocket.OPEN;
   }
 
   /**
@@ -90,7 +90,7 @@ class VatisManager extends EventEmitter {
     this.socket.on("error", (err: Error & { code: string }) => {
       if (err.code === "ECONNREFUSED") {
         logger.debug(
-          "Unable to connect to vATIS, connection refused. vATIS probably isn't running or open to a profile."
+          "Unable to connect to vATIS, connection refused. vATIS probably isn't running or open to a profile.",
         );
       } else {
         logger.error("WebSocket error:", err.message);
