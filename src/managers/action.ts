@@ -77,7 +77,7 @@ class ActionManager extends EventEmitter {
     this.getAtisLetterControllers()
       .filter(
         (action) =>
-          action.station === data.value.station &&
+          action.station === data.value.station?.toUpperCase() &&
           action.atisType === data.value.atisType
       )
       .forEach((action) => {

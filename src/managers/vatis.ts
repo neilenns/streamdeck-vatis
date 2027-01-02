@@ -1,4 +1,4 @@
-import { Atis, AtisType, OutgoingMessage } from "@interfaces/messages";
+import { AtisType, IncomingMessage, OutgoingMessage } from "@interfaces/messages";
 import mainLogger from "@utils/logger";
 import EventEmitter from "events";
 import WebSocket from "ws";
@@ -127,15 +127,32 @@ class VatisManager extends EventEmitter {
   private processMessage(message: string): void {
     logger.debug(`Received: ${message}`);
 
-    const data = JSON.parse(message) as Atis;
+    let data: IncomingMessage;
 
-    this.emit("atisUpdate", data);
+    try {
+      data = JSON.parse(message) as IncomingMessage;
+    } catch (err: unknown) {
+      logger.error("Unable to parse the message from vATIS:", err);
+      return;
+    }
+
+    // vATIS also sends other messages for a station, for example connection errors. They
+    // don't contain any ATIS data and must not overwrite the data shown on the action.
+    if (data.type === "atis") {
+      this.emit("atisUpdate", data);
+    }
   }
 
   /**
    * Sets up a timer to attempt to reconnect to the websocket.
    */
   private reconnect(): void {
+    // vATIS was closed so there is nothing to reconnect to. The connection is
+    // established again when Stream Deck reports that vATIS was launched.
+    if (!this.isAppRunning) {
+      return;
+    }
+
     // Check to see if a reconnect attempt is already in progress. If so
     // skip starting another one.
     if (this.reconnectTimer) {
