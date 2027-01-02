@@ -189,7 +189,7 @@ export class AtisLetterController extends BaseController {
    * @returns {string | undefined} The station name.
    */
   get station(): string | undefined {
-    return this.settings.station;
+    return stringOrUndefined(this.settings.station?.trim().toUpperCase());
   }
 
   /**
