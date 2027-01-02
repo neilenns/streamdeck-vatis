@@ -15,6 +15,11 @@
 					fill: {{#if isConnected}}white{{else}}grey{{/if}};
 				{{/if}}
 			}
+			.pressureTrend {
+				fill: none;
+				stroke: {{#if isConnected}}white{{else}}grey{{/if}};
+				stroke-width: 3;
+			}
 			.background {
 				fill: {{#if isNewAtis}}#e96518{{else}}black{{/if}};
 			}
@@ -35,10 +40,14 @@
 	{{/if}}
 
 	{{#if (eq showFlightRules "ICAO")}}
-		{{#if (eq icaoFlightRules "VMC")}}
-			<circle cx="18" cy="27" r="10" fill="#28a745" />
-		{{else if (eq icaoFlightRules "IMC")}}
-			<polygon points="18,17 8,37 28,37" fill="#dc3545" />
+		{{#if (eq icaoConditions "VMC")}}
+			<circle cx="18" cy="27" r="10" fill="#3cc85a" stroke="black" stroke-width="2" />
+		{{else if (eq icaoConditions "IMC_RRS")}}
+			<polygon points="18,17 8,37 28,37" fill="#f0c828" stroke="black" stroke-width="2" />
+		{{else if (eq icaoConditions "IMC")}}
+			<polygon points="18,17 8,37 28,37" fill="#ff8c00" stroke="black" stroke-width="2" />
+		{{else if (eq icaoConditions "LVO")}}
+			<polygon points="18,16 8,27 18,38 28,27" fill="#e63232" stroke="black" stroke-width="2" />
 		{{/if}}
 	{{/if}}
 
@@ -48,4 +57,10 @@
 		text-anchor="middle">{{#if letter}}{{letter}}{{else}}ATIS{{/if}}</text>
 	<text class="altimeterText" x="72" y="130" font-family="Verdana" font-weight="bold" font-size="22"
 		text-anchor="middle">{{pressure.formattedValue}}</text>
+
+	{{#if (eq pressure.trend "RISING")}}
+		<path class="pressureTrend pressure-rising" d="M14,131 V113 M7,121 L14,113 L21,121" />
+	{{else if (eq pressure.trend "FALLING")}}
+		<path class="pressureTrend pressure-falling" d="M14,113 V131 M7,123 L14,131 L21,123" />
+	{{/if}}
 </svg>

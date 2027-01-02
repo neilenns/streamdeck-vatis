@@ -7,6 +7,7 @@ import mainLogger from "@utils/logger";
 // Managers
 import vAtisManager from "@managers/vatis";
 import actionManager from "@managers/action";
+import pressureTrendManager from "@managers/pressureTrend";
 
 // Event handlers
 import { handleActionRemoved } from "@events/action/actionRemoved";
@@ -15,6 +16,7 @@ import { handleAtisLetterUpdated } from "@events/action/atisLetterUpdated";
 import { handleAtisUpdate } from "@events/vAtis/atisUpdate";
 import { handleConnected } from "@events/vAtis/connected";
 import { handleDisconnected } from "@events/vAtis/disconnected";
+import { handlePressureTrendExpired } from "@events/vAtis/pressureTrendExpired";
 import { handleOnApplicationDidLaunch } from "@events/streamdeck/applicationDidLaunch";
 import { handleOnApplicationDidTerminate } from "@events/streamdeck/applicationDidTerminate";
 import { handleOnSystemDidWakeUp } from "@events/streamdeck/systemDidWakeUp";
@@ -50,6 +52,8 @@ vAtisManager.on("disconnected", () => {
   }
 });
 vAtisManager.on("atisUpdate", handleAtisUpdate);
+
+pressureTrendManager.on("trendExpired", handlePressureTrendExpired);
 
 actionManager.on("actionRemoved", handleActionRemoved);
 actionManager.on("atisLetterAdded", handleAtisLetterAdded);
