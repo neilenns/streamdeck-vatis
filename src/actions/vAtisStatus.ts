@@ -1,13 +1,13 @@
 import {
   action,
   DidReceiveSettingsEvent,
-  JsonValue,
   KeyAction,
   KeyUpEvent,
   SingletonAction,
   WillAppearEvent,
   WillDisappearEvent,
 } from "@elgato/streamdeck";
+import type { JsonValue } from "@elgato/utils";
 import { handleRemove } from "@events/streamdeck/remove";
 import { handleAddvAtisStatus } from "@events/streamdeck/vAtisStatus/addvAtisStatus";
 import { handleUpdatevAtisStatusSettings } from "@events/streamdeck/vAtisStatus/updatevAtisStatusSettings";
@@ -23,7 +23,7 @@ export class vAtisAudioStatus extends SingletonAction<vAtisStatusSettings> {
   private _keyDownStart = 0;
 
   debouncedUpdate = debounce(
-    (action: KeyAction, settings: vAtisStatusSettings) => {
+    (action: KeyAction<vAtisStatusSettings>, settings: vAtisStatusSettings) => {
       handleUpdatevAtisStatusSettings(action, settings);
     },
     300

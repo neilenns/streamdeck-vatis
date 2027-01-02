@@ -10,7 +10,7 @@ import actionManager from "@managers/action";
  * @param settings The new settings to use
  */
 export const handleUpdateAtisLetterSettings = (
-  action: KeyAction,
+  action: KeyAction<AtisLetterSettings>,
   settings: AtisLetterSettings
 ) => {
   const savedAction = actionManager
