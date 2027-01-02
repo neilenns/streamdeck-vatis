@@ -11,6 +11,7 @@ import {
 import TitleBuilder from "@root/utils/titleBuilder";
 import { stringOrUndefined } from "@root/utils/utils";
 import { ATIS_LETTER_CONTROLLER_TYPE } from "@utils/controllerTypes";
+import { getIcaoConditions, IcaoConditions } from "@utils/icaoConditions";
 import debounce from "debounce";
 import { BaseController } from "./baseController";
 
@@ -21,11 +22,6 @@ const defaultUnavailableTemplatePath = "images/actions/atisLetter/template.svg";
  * Default cloud level in feet. Used as a fallback when no ceiling data is available.
  */
 const DEFAULT_CEILING_LEVEL_FEET = 9999;
-
-/**
- * Default visibility in meters. Used as a fallback when no visibility data is available.
- */
-const DEFAULT_VISIBILITY_METERS = 9999;
 
 /**
  * Flight rules categories according to FAA standards
@@ -61,7 +57,7 @@ export class AtisLetterController extends BaseController {
   private _altimeter?: string;
   private _pressure?: Value;
   private _faaFlightRules: FaaFlightRules = FaaFlightRules.UNKNOWN;
-  private _icaoFlightRules: IcaoFlightRules = IcaoFlightRules.UNKNOWN;
+  private _icaoConditions: IcaoConditions = "UNKNOWN";
 
   private _suppressUpdates: boolean;
   private _settings: AtisLetterSettings | null = null;
@@ -107,7 +103,7 @@ export class AtisLetterController extends BaseController {
     this._pressure = undefined;
     this._suppressUpdates = false;
     this._faaFlightRules = FaaFlightRules.UNKNOWN;
-    this._icaoFlightRules = IcaoFlightRules.UNKNOWN;
+    this._icaoConditions = "UNKNOWN";
 
     this.refreshDisplay();
   }
@@ -168,18 +164,33 @@ export class AtisLetterController extends BaseController {
    * @returns {IcaoFlightRules} The current ICAO flight rules.
    */
   get icaoFlightRules(): IcaoFlightRules {
-    return this._icaoFlightRules;
+    switch (this.icaoConditions) {
+      case "VMC":
+        return IcaoFlightRules.VMC;
+      case "UNKNOWN":
+        return IcaoFlightRules.UNKNOWN;
+      default:
+        return IcaoFlightRules.IMC;
+    }
   }
 
   /**
-   * Sets the ICAO flight rules for the current ATIS and updates the action display.
+   * Gets the detailed ICAO weather conditions for the current ATIS.
+   * @returns {IcaoConditions} The current ICAO weather conditions.
    */
-  set icaoFlightRules(newValue: IcaoFlightRules) {
-    if (this._icaoFlightRules === newValue) {
+  get icaoConditions(): IcaoConditions {
+    return this._icaoConditions;
+  }
+
+  /**
+   * Sets the ICAO weather conditions for the current ATIS and updates the action display.
+   */
+  set icaoConditions(newValue: IcaoConditions) {
+    if (this._icaoConditions === newValue) {
       return;
     }
 
-    this._icaoFlightRules = newValue;
+    this._icaoConditions = newValue;
 
     this.refreshDisplay();
   }
@@ -427,60 +438,10 @@ export class AtisLetterController extends BaseController {
     this.altimeter = value.altimeter;
     this.pressure = value.pressure;
     this.calculateFaaFlightRules(value.ceiling, value.prevailingVisibility);
-    this.calculateIcaoFlightRules(value.ceiling, value.prevailingVisibility);
+    this.icaoConditions = getIcaoConditions(value.metar);
     this.enableUpdates();
 
     this.refreshDisplay();
-  }
-
-  /**
-   * Calculates ICAO flight rules based on ceiling and visibility values.
-   * @param {Value | undefined} ceiling - The ceiling height in hundreds of feet.
-   * @param {Value | undefined} prevailingVisibility - The visibility in meters.
-   * @private
-   */
-  private calculateIcaoFlightRules(
-    ceiling?: Value,
-    prevailingVisibility?: Value
-  ) {
-    // No visibility data might mean CAVOK so assume unlimited visibility.
-    prevailingVisibility ??= {
-      actualValue: DEFAULT_VISIBILITY_METERS,
-      actualUnit: Unit.Meter,
-    };
-
-    // If the ceiling is null then set it to the default.
-    ceiling ??= {
-      actualValue: DEFAULT_CEILING_LEVEL_FEET,
-      actualUnit: Unit.Feet,
-    };
-
-    // Rules are only applicable to meters and feet.
-    if (
-      prevailingVisibility.actualUnit !== Unit.Meter ||
-      ceiling.actualUnit !== Unit.Feet
-    ) {
-      this.icaoFlightRules = IcaoFlightRules.UNKNOWN;
-      return;
-    }
-
-    const cloudLevel = ceiling.actualValue;
-    const visibility = prevailingVisibility.actualValue;
-
-    if (visibility < 0 || cloudLevel < 0) {
-      this.icaoFlightRules = IcaoFlightRules.UNKNOWN;
-      return;
-    }
-
-    // The checks are in this order to ensure the most restrictive, rather than least restrictive,
-    // is applied.
-    // Visibility is in meters.
-    // Cloud levels are in 100s of feet.
-    if (visibility < 5000 || cloudLevel < 15) {
-      this.icaoFlightRules = IcaoFlightRules.IMC;
-    } else {
-      this.icaoFlightRules = IcaoFlightRules.VMC;
-    }
   }
 
   /**
@@ -582,6 +543,7 @@ export class AtisLetterController extends BaseController {
       wind: this.wind,
       faaFlightRules: this.faaFlightRules,
       icaoFlightRules: this.icaoFlightRules,
+      icaoConditions: this.icaoConditions,
       showFlightRules: this.showFlightRules,
     };
 
