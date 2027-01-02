@@ -1,6 +1,7 @@
 {
   "scripts": {
     "build": "rollup -c",
+    "test": "node --test \"test/**/*.test.ts\"",
     "watch": "cross-env NODE_ENV=development rollup -c -w --watch.onEnd=\"streamdeck restart com.neil-enns.vatis\"",
     "lint": "npm run eslint && npm run markdownlint",
     "pack": "streamdeck pack com.neil-enns.vatis.sdPlugin -f -o .",
