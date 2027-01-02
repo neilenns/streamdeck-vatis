@@ -6,6 +6,8 @@ import vAtisManager from "@managers/vatis";
  * settings changed.
  */
 export const handleAtisLetterUpdated = (controller: AtisLetterController) => {
-  controller.letter = undefined;
+  // Clear everything so no data from the previous station is shown if the new
+  // station doesn't exist or vATIS isn't connected.
+  controller.reset();
   vAtisManager.refreshAtis(controller.station, controller.atisType);
 };
