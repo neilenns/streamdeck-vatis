@@ -1,13 +1,13 @@
 import {
   action,
   DidReceiveSettingsEvent,
-  JsonValue,
   KeyAction,
   KeyUpEvent,
   SingletonAction,
   WillAppearEvent,
   WillDisappearEvent,
 } from "@elgato/streamdeck";
+import type { JsonValue } from "@elgato/utils";
 import { handleAddAtisLetter } from "@events/streamdeck/atisLetter/addAtisLetter";
 import { handleAtisLetterLongPress } from "@events/streamdeck/atisLetter/atisLetterLongPress";
 import { handleAtisLetterShortPress } from "@events/streamdeck/atisLetter/atisLetterShortPress";
@@ -25,7 +25,7 @@ export class AtisLetter extends SingletonAction<AtisLetterSettings> {
   private _keyDownStart = 0;
 
   debouncedUpdate = debounce(
-    (action: KeyAction, settings: AtisLetterSettings) => {
+    (action: KeyAction<AtisLetterSettings>, settings: AtisLetterSettings) => {
       handleUpdateAtisLetterSettings(action, settings);
     },
     300

@@ -22,7 +22,10 @@ export class vAtisStatusController extends BaseController {
    * Creates a new vAtisStatusController.
    * @param action The Stream Deck action object
    */
-  constructor(action: KeyAction, settings: vAtisStatusSettings) {
+  constructor(
+    action: KeyAction<vAtisStatusSettings>,
+    settings: vAtisStatusSettings
+  ) {
     super(action);
     this.settings = settings;
   }

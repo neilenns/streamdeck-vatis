@@ -1,4 +1,5 @@
 import { KeyAction } from "@elgato/streamdeck";
+import type { JsonObject } from "@elgato/utils";
 import { Controller } from "@interfaces/controller";
 import svgManager from "@managers/svg";
 import { handleAsyncException } from "@utils/handleAsyncException";
@@ -16,13 +17,13 @@ export abstract class BaseController implements Controller {
   /**
    * The Stream Deck action this controller manages.
    */
-  action: KeyAction;
+  action: KeyAction<JsonObject>;
 
   /**
    * Initializes the BaseController.
    * @param action The Stream Deck icon this wraps
    */
-  constructor(action: KeyAction) {
+  constructor(action: KeyAction<JsonObject>) {
     this.action = action;
   }
 

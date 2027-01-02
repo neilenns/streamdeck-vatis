@@ -77,7 +77,10 @@ export class AtisLetterController extends BaseController {
    * @param settings:
    * The options for the action
    */
-  constructor(action: KeyAction, settings: AtisLetterSettings) {
+  constructor(
+    action: KeyAction<AtisLetterSettings>,
+    settings: AtisLetterSettings
+  ) {
     super(action);
     this.settings = settings;
     this._suppressUpdates = false;

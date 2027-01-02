@@ -8,7 +8,7 @@ import actionManager from "@managers/action";
  * @param settings The new settings to use
  */
 export const handleUpdatevAtisStatusSettings = (
-  action: KeyAction,
+  action: KeyAction<vAtisStatusSettings>,
   settings: vAtisStatusSettings
 ) => {
   const savedAction = actionManager

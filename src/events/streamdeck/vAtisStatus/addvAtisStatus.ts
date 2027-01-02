@@ -9,7 +9,7 @@ import actionManager from "@managers/action";
  * @param action The action to add
  */
 export const handleAddvAtisStatus = (
-  action: KeyAction,
+  action: KeyAction<vAtisStatusSettings>,
   settings: vAtisStatusSettings
 ) => {
   const controller = new vAtisStatusController(action, settings);
