@@ -8,6 +8,7 @@ import {
   Unit,
   Value,
 } from "@interfaces/messages";
+import pressureTrendManager from "@managers/pressureTrend";
 import TitleBuilder from "@root/utils/titleBuilder";
 import { stringOrUndefined } from "@root/utils/utils";
 import { ATIS_LETTER_CONTROLLER_TYPE } from "@utils/controllerTypes";
@@ -537,6 +538,7 @@ export class AtisLetterController extends BaseController {
         unit: this.pressure?.actualUnit,
         value: this.pressure?.actualValue,
         formattedValue: this.altimeter,
+        trend: this.pressure && pressureTrendManager.getTrend(this.station),
       },
       station: this.station,
       title: this.title,
