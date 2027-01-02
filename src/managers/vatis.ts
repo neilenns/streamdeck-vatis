@@ -147,6 +147,12 @@ class VatisManager extends EventEmitter {
    * Sets up a timer to attempt to reconnect to the websocket.
    */
   private reconnect(): void {
+    // vATIS was closed so there is nothing to reconnect to. The connection is
+    // established again when Stream Deck reports that vATIS was launched.
+    if (!this.isAppRunning) {
+      return;
+    }
+
     // Check to see if a reconnect attempt is already in progress. If so
     // skip starting another one.
     if (this.reconnectTimer) {
